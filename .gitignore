@@ -1,0 +1,27 @@
+# Local credentials, session databases and runtime state
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.wal
+*.shm
+*.key
+*.pem
+*.p12
+*.pfx
+/storage/
+/sessions/
+/bin/
+/dist/
+*.log
+*.test
+coverage.out
+*.prof
+*.bak
+*.bak[0-9]*
+.DS_Store
