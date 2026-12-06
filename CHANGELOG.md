@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — framework-independent integration
+
+- Reworked the README, installation and API guides for any compatible Go/Whatsmeow application.
+- Added a neutral, application-owned shadow policy and cache lifecycle example.
+- Preserved module identity, cryptographic behavior, licenses and existing configuration names.
+- Documentation-only update; no new performance or compatibility claims.
+
 ## 0.1.0-alpha.1 — instantánea experimental (2026-12-05)
 
 ### Empaquetado

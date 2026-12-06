@@ -1,19 +1,48 @@
-# Ejemplo de integración mínima (observación)
+# Generic Go integration
 
-Este fragmento se integra en la aplicación que ya crea y administra un cliente Whatsmeow. No es un programa de vinculación ni un bot completo. En modo shadow no omite distribuciones.
+This example assumes your application already creates and connects its own Whatsmeow client. It is framework-independent and does not implement login, message handling or chat commands. It enables only full distribution or shadow observation.
 
 ```go
-// Imports: context, time, go.mau.fi/whatsmeow,
-// go.mau.fi/whatsmeow/types, go.mau.fi/whatsmeow/util/idkcache.
-func configureObserver(cli *whatsmeow.Client, dataDir string) {
-    cli.SKDM.RegisterCache(idkcache.Scope(dataDir))
-    cli.SKDM.SetGroupPolicy(func(types.JID) (string, uint64) {
-        return "shadow", 1
-    })
+package integration
+
+import (
+    "context"
+    "sync/atomic"
+    "time"
+
+    "go.mau.fi/whatsmeow"
+    "go.mau.fi/whatsmeow/types"
+    "go.mau.fi/whatsmeow/util/idkcache"
+)
+
+type ObserverPolicy struct {
+    shadow atomic.Bool
 }
 
-// Ejecutar UNA vez por proceso en un trabajador administrado por la app.
-func maintainCache(ctx context.Context) {
+// Call once before sending messages; use a distinct dataDir per account.
+func Configure(cli *whatsmeow.Client, dataDir string) *ObserverPolicy {
+    p := &ObserverPolicy{}
+    cli.SKDM.RegisterCache(idkcache.Scope(dataDir))
+    cli.SKDM.SetPolicy(func() string {
+        if p.shadow.Load() {
+            return "shadow"
+        }
+        return "off"
+    })
+    return p
+}
+
+// Invoke only from authorized administration code.
+func (p *ObserverPolicy) SetShadow(enabled bool) {
+    p.shadow.Store(enabled)
+}
+
+func GroupStats(cli *whatsmeow.Client, chat types.JID) whatsmeow.SKDMStats {
+    return cli.SKDM.GroupStats(chat)
+}
+
+// Run once per process in a worker owned by the application.
+func MaintainCache(ctx context.Context) {
     ticker := time.NewTicker(250 * time.Millisecond)
     defer ticker.Stop()
     for {
@@ -27,4 +56,6 @@ func maintainCache(ctx context.Context) {
 }
 ```
 
-El coordinador empieza con un presupuesto de 32 MiB en el fork; adaptar con `idkcache.Global.SetBudget(bytes)` según mediciones y memoria disponible. No equivale a un límite total del heap. Cerrar `cli.SKDM.CloseCache()` tras detener los envíos de una instancia. Cancelar el mantenimiento al cerrar el proceso. Mantener una ruta de almacenamiento distinta por sesión y no compartir estados criptográficos entre cuentas.
+Call `policy.SetShadow(true)` to observe, `policy.SetShadow(false)` to restore full distribution. The example keeps policy in memory; persistence, authorization, and group-specific overrides are application concerns. For group policies, use `SetGroupPolicy` with coherent revisions as documented in [Configuration](../docs/CONFIGURATION.md).
+
+The coordinator starts with a 32 MiB estimated cache budget. Adapt it to measurements using `idkcache.Global.SetBudget(bytes)`. At shutdown stop sends, call `cli.SKDM.CloseCache()` for every registered client, cancel the maintenance context, and join the worker. Keep session storage separate across accounts. This example is a source fragment, not a complete bot or a verified executable.

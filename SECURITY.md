@@ -8,7 +8,7 @@ Este repositorio contiene una instantánea de un fork modificado de Whatsmeow. N
 - Un ACK del servidor no prueba que un dispositivo haya instalado o conservado una Sender Key. Un recibo de lectura o reproducción tampoco garantiza la posesión futura de la clave.
 - La variante de evidencia basada solo en ACK presente en el código es experimental de mayor riesgo; no se recomienda usarla.
 - No modificar ni descartar estados criptográficos para acelerar el envío. Conservar aislamiento entre cuentas y durabilidad de sesiones.
-- Ante incertidumbre, cambios de generación, errores de descifrado o pérdida de bienvenidas, volver a distribución completa y examinar los diagnósticos. En IDKBOT, `.skdm global off` es la parada de emergencia. El modo `shadow` global puede respetar excepciones locales.
+- Ante incertidumbre, cambios de generación, errores de descifrado o pérdida de bienvenidas, volver a distribución completa y examinar los diagnósticos. La aplicación anfitriona debe imponer `off` en todas las políticas y excepciones locales durante una parada de emergencia. Las operaciones ya iniciadas pueden necesitar finalizar.
 - Realizar pruebas únicamente en cuentas y grupos autorizados; respetar las restricciones y los límites del servicio. No utilizar el fork para eludir controles de WhatsApp.
 
 ## Reportar problemas
